@@ -28,12 +28,12 @@ With this, answers show inside the app. A small program on your computer asks Cl
 ```bash
 claude            # once, to check you are signed in
 cd helper && npm ci && npm start     # prints the code for the app
-tailscale serve --bg --https=8443 8799
+tailscale serve --bg --https=8799 8799
 ```
 
-`tailscale serve status` shows the address (`https://<computer>.<network>.ts.net:8443`). Install Tailscale on the phone with the same account. In the app: **Settings** → type the address and the code → **Test the connection**.
+`tailscale serve status` shows the address (`https://<computer>.<network>.ts.net:8799`). Install Tailscale on the phone with the same account. In the app: **Settings** → type the address and the code → **Test the connection**.
 
-Only your own devices can reach this address. Do not use `tailscale funnel` for it. The helper is for your own use: Anthropic does not allow offering your Claude plan to other people, so do not share this setup with anyone.
+Only your own devices can reach this address. Keep it that way: do not use `tailscale funnel` for the helper. (Port 8799 is not one that Funnel can listen on, and the helper still refuses any request without your code.) The helper is for your own use: Anthropic does not allow offering your Claude plan to other people, so do not share this setup with anyone.
 
 ## Working on it
 

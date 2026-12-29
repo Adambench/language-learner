@@ -27,6 +27,20 @@ test('refuses a missing or wrong code', async () => {
   assert.equal((await fetch(`${url}/health`, { headers: auth })).status, 200);
 });
 
+test('asks for the code on every request, wherever it comes from', async () => {
+  // Headers a proxy or a web page could send must not stand in for the code.
+  const outside = { 'x-forwarded-for': '203.0.113.7', 'x-forwarded-host': 'localhost', origin: 'https://localhost' };
+  const body = JSON.stringify({ system: 's', turns: [{ role: 'user', content: 'q' }] });
+  seen = undefined;
+  for (const headers of [outside, { ...outside, authorization: token }, { ...outside, authorization: `Bearer ${token}x` }]) {
+    for (const [method, path] of [['GET', '/health'], ['GET', '/'], ['POST', '/ask'], ['PUT', '/ask']]) {
+      const r = await fetch(url + path, { method, headers, body: method === 'GET' ? undefined : body });
+      assert.equal(r.status, 401, `${method} ${path}`);
+    }
+  }
+  assert.equal(seen, undefined);
+});
+
 test('streams an answer and allows the app origin only', async () => {
   const r = await post(JSON.stringify({ system: 's', turns: [{ role: 'user', content: 'q' }] }), { ...auth, origin: 'https://localhost' });
   assert.equal(await r.text(), 'مرحبا there');

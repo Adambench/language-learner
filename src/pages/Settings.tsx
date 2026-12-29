@@ -30,7 +30,7 @@ export function Settings() {
       <p>This uses your Claude plan through a small helper program on your own computer. There is no extra bill. Your computer must be on. The steps are in the project’s README.</p>
       <label>
         Address of your computer
-        <input value={s.helperUrl} onChange={(e) => update({ helperUrl: e.target.value })} placeholder="https://your-computer.your-network.ts.net:8443" inputMode="url" autoCapitalize="off" />
+        <input value={s.helperUrl} onChange={(e) => update({ helperUrl: e.target.value })} placeholder="https://your-computer.your-network.ts.net:8799" inputMode="url" autoCapitalize="off" />
       </label>
       <label>
         Code shown by the helper
