@@ -138,37 +138,63 @@ export function Learn({ core, id }: { core: Core; id?: string }) {
   const index = all.findIndex((l) => l.id === id);
   if (index >= 0) return <LessonPage key={id} lesson={all[index]} next={all[index + 1]} back={moroccan ? '#/learn/darija' : '#/learn'} />;
   const next = all.find((l) => !s.lessons[l.id]);
+  // Each part keeps its own colour, and "Next up" wears the colour of its part.
+  const colour = (i: number) => `hue-${i % 10}`;
+  const nextAt = units.findIndex((u) => u.lessons.some((l) => l === next));
   return (
     <div className="page">
       <h1>Learn</h1>
-      <div className="tabs">
-        <button className={moroccan ? 'quiet' : 'on'} onClick={() => (location.hash = '#/learn')}>Reading Arabic</button>
-        <button className={moroccan ? 'on' : 'quiet'} onClick={() => (location.hash = '#/learn/darija')}>Speaking Moroccan</button>
+      <div className="switch">
+        <button className={moroccan ? '' : 'on'} aria-pressed={!moroccan} onClick={() => (location.hash = '#/learn')}>Reading Arabic</button>
+        <button className={moroccan ? 'on' : ''} aria-pressed={moroccan} onClick={() => (location.hash = '#/learn/darija')}>Speaking Moroccan</button>
       </div>
       {moroccan && <p className="dim">Darija changes from city to city. Claude wrote these lessons, so check new phrases with a Moroccan.</p>}
       {next && (
-        <a className="card next" href={`#/learn/${next.id}`}>
-          <span className="dim">Next up</span>
-          <b>{next.title}</b>
+        <a className={`next-up ${colour(nextAt)}`} href={`#/learn/${next.id}`}>
+          <span>
+            <small>Next up · {units[nextAt].title}</small>
+            <b>{next.title}</b>
+          </span>
+          <span className="go" aria-hidden="true">›</span>
         </a>
       )}
       <p className="dim">Every lesson is open. Skip what you already know.</p>
-      {units.map((u) => (
-        <section key={u.id}>
-          <h2>{u.title}</h2>
-          <p className="dim">{u.about}</p>
-          <div className="row">
-            <button className="quiet" onClick={() => setTesting(u)}>Test out</button>
-            <button className="quiet" onClick={() => mark(u.lessons.filter((l) => !s.lessons[l.id]).map((l) => l.id), 'skipped')}>I know all of this</button>
-          </div>
-          {u.lessons.map((l) => (
-            <a key={l.id} className="item" href={`#/learn/${l.id}`}>
-              <span>{l.title}</span>
-              <span className="dim">{s.lessons[l.id] === 'done' ? '✓ done' : s.lessons[l.id] === 'skipped' ? 'skipped' : ''}</span>
-            </a>
-          ))}
-        </section>
-      ))}
+      {units.map((u, n) => {
+        const finished = u.lessons.filter((l) => s.lessons[l.id]).length;
+        return (
+          <section key={u.id} className={`unit ${colour(n)}`}>
+            <header>
+              <small>Part {n + 1} of {units.length}</small>
+              <h2>{u.title}</h2>
+              <p>{u.about}</p>
+              <div className="progress">
+                <span className="bar"><i style={{ width: `${(finished / u.lessons.length) * 100}%` }} /></span>
+                <small>{finished} of {u.lessons.length} lessons</small>
+              </div>
+              <div className="row">
+                <button onClick={() => setTesting(u)}>Test out</button>
+                <button onClick={() => mark(u.lessons.filter((l) => !s.lessons[l.id]).map((l) => l.id), 'skipped')}>I know all of this</button>
+              </div>
+            </header>
+            <ol>
+              {u.lessons.map((l, i) => {
+                const status = s.lessons[l.id];
+                return (
+                  <li key={l.id}>
+                    <a className={status ?? (l === next ? 'here' : '')} href={`#/learn/${l.id}`}>
+                      <span className="dot" aria-hidden="true">{status ? '✓' : i + 1}</span>
+                      <span className="name">{l.title}</span>
+                      {(status || l === next) && (
+                        <span className="pill">{status === 'done' ? 'Done' : status === 'skipped' ? 'Skipped' : 'Next'}</span>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      })}
     </div>
   );
 }

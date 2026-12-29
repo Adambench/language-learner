@@ -108,3 +108,55 @@ nav a.on { color: var(--accent); font-weight: 600; }
 .tabs { display: flex; gap: 6px; margin: 8px 0 12px; }
 .tabs button { flex: 1; }
 .diff .miss { background: var(--mark); border-radius: 4px; }
+
+/* Learn page. Every part has one colour: --hue for text and solid fills, --tint behind it. */
+.hue-0 { --hue: #0f6b55; }
+.hue-1 { --hue: #1f5fa8; }
+.hue-2 { --hue: #9c4508; }
+.hue-3 { --hue: #6b3fa0; }
+.hue-4 { --hue: #54630f; }
+.hue-5 { --hue: #a8325a; }
+.hue-6 { --hue: #0a6578; }
+.hue-7 { --hue: #7a4f24; }
+.hue-8 { --hue: #3f48a8; }
+.hue-9 { --hue: #a83232; }
+@media (prefers-color-scheme: dark) {
+  .hue-0 { --hue: #5fcdae; }
+  .hue-1 { --hue: #85baf5; }
+  .hue-2 { --hue: #f5a86b; }
+  .hue-3 { --hue: #c3a1f5; }
+  .hue-4 { --hue: #c2d170; }
+  .hue-5 { --hue: #f59ab9; }
+  .hue-6 { --hue: #68cce2; }
+  .hue-7 { --hue: #dcae7e; }
+  .hue-8 { --hue: #a7aefa; }
+  .hue-9 { --hue: #f59797; }
+}
+.unit, .next-up { --tint: color-mix(in srgb, var(--hue) 13%, var(--panel)); }
+.switch { display: flex; gap: 4px; padding: 4px; margin: 8px 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.switch button { flex: 1; background: transparent; color: var(--dim); padding: 8px 6px; }
+.switch button.on { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.next-up { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--hue); color: var(--panel); text-decoration: none; }
+.next-up small, .next-up b { display: block; }
+.next-up b { font-size: 1.2rem; }
+.next-up .go { font-size: 2rem; line-height: 1; }
+.unit { margin: 20px 0; border: 2px solid var(--hue); border-radius: 18px; overflow: hidden; background: var(--panel); }
+.unit header { background: var(--tint); padding: 12px 14px 4px; border-bottom: 1px solid var(--hue); }
+.unit header > small { color: var(--hue); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
+.unit h2 { margin: 2px 0; font-size: 1.25rem; color: var(--hue); }
+.unit header p { margin: 2px 0 8px; font-size: 0.92rem; }
+.progress { display: flex; align-items: center; gap: 10px; }
+.progress .bar { flex: 1; height: 8px; border-radius: 99px; background: var(--panel); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--hue); }
+.unit .row button { background: var(--panel); color: var(--hue); border: 1px solid var(--hue); border-radius: 999px; padding: 6px 14px; font-size: 0.88rem; font-weight: 600; }
+.unit ol { list-style: none; margin: 0; padding: 0; }
+.unit li + li { border-top: 1px solid var(--line); }
+.unit li a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--text); text-decoration: none; }
+.unit li a.here { background: var(--tint); font-weight: 600; }
+.unit .dot { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hue); color: var(--hue); display: grid; place-items: center; font-size: 0.85rem; font-weight: 700; }
+.unit .name { flex: 1; min-width: 0; }
+.unit a.done .dot { background: var(--hue); color: var(--panel); }
+.unit a.skipped .dot { border-style: dashed; }
+.unit a.done .name, .unit a.skipped .name { color: var(--dim); }
+.unit .pill { flex: none; border-radius: 999px; padding: 1px 10px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--hue); color: var(--hue); }
+.unit a.here .pill { background: var(--hue); color: var(--panel); }
