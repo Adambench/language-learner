@@ -12,7 +12,7 @@ import { Settings } from './pages/Settings.tsx';
 import { Talk } from './pages/Talk.tsx';
 import { Words } from './pages/Words.tsx';
 
-const TABS = [['learn', 'Learn', '📚'], ['read', 'Read', '📖'], ['words', 'Words', '🔤'], ['talk', 'Talk', '💬'], ['settings', 'Settings', '⚙️']];
+const TABS = [['learn', 'Learn', '📚'], ['read', 'Read', '📖'], ['words', 'Words', '🔤'], ['talk', 'Practise', '💬'], ['settings', 'Settings', '⚙️']];
 
 function useRoute() {
   const read = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent).filter(Boolean);
@@ -73,7 +73,7 @@ export function App() {
         {core && tab === 'learn' && <Learn core={core} id={path[1]} />}
         {core && tab === 'read' && <Read core={core} path={path.slice(1)} />}
         {core && tab === 'words' && <Words core={core} path={path.slice(1)} />}
-        {tab === 'talk' && <Talk />}
+        {tab === 'talk' && <Talk core={core} mode={path[1]} />}
         {tab === 'settings' && <Settings />}
       </main>
       <nav>

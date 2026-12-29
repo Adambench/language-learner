@@ -1,5 +1,5 @@
 import { marked } from 'marked';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { strip } from '../lib/arabic.ts';
 import type { Core } from '../lib/content.ts';
 import type { Lesson, Question, Unit } from '../lib/course.ts';
@@ -27,6 +27,9 @@ const simple = (s: string) => strip(s).replace(/\s+/g, ' ').trim();
 const typedOk = (typed: string, answer: string) =>
   simple(typed) === simple(answer) && (typed.trim() === strip(typed.trim()) || typed.normalize('NFC').length >= answer.length - 4);
 
+/** English sentences stay left to right even when they start with an Arabic word. */
+const direction = (t: string) => (/[a-z]{2}/i.test(t) ? 'ltr' : 'rtl');
+
 function Quiz({ question, onResult }: { question: Question; onResult?: (ok: boolean) => void }) {
   const [given, setGiven] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
@@ -38,12 +41,12 @@ function Quiz({ question, onResult }: { question: Question; onResult?: (ok: bool
   }
   return (
     <div className="quiz">
-      <p dir="auto"><b>{question.q}</b></p>
+      <p dir={direction(question.q)}><b>{question.q}</b></p>
       {question.type === 'choice' ? (
         shuffle(question.options, question.q).map((o) => (
           <button
             key={o}
-            dir="auto"
+            dir={direction(o)}
             className={'option' + (given === null ? '' : o === question.answer ? ' right' : o === given ? ' wrong' : '')}
             onClick={() => answer(o)}
           >
@@ -57,7 +60,7 @@ function Quiz({ question, onResult }: { question: Question; onResult?: (ok: bool
         </form>
       )}
       {given !== null && (
-        <p className={ok ? 'good' : 'bad'} dir="auto">
+        <p className={ok ? 'good' : 'bad'} dir="ltr">
           {ok ? 'Right.' : `The answer is ${question.answer}.`} {question.why}
         </p>
       )}
@@ -94,18 +97,18 @@ function TestOut({ unit, onClose }: { unit: Unit; onClose: () => void }) {
   );
 }
 
-function LessonPage({ lesson, next }: { lesson: Lesson; next?: Lesson }) {
+function LessonPage({ lesson, next, back }: { lesson: Lesson; next?: Lesson; back: string }) {
   const s = useStore();
   const status = s.lessons[lesson.id];
   return (
     <div className="page lesson">
-      <a href="#/learn" className="back">‹ All lessons</a>
+      <a href={back} className="back">‹ All lessons</a>
       <h1>{lesson.title}</h1>
       <div className="md" dangerouslySetInnerHTML={{ __html: marked.parse(lesson.body, { async: false }) as string }} />
       {lesson.questions.length > 0 && <h2>Check that you can use it</h2>}
       {lesson.questions.map((q) => <Quiz key={lesson.id + q.q} question={q} />)}
       <div className="row">
-        <button onClick={() => (mark([lesson.id], 'done'), (location.hash = next ? `#/learn/${next.id}` : '#/learn'))}>
+        <button onClick={() => (mark([lesson.id], 'done'), (location.hash = next ? `#/learn/${next.id}` : back))}>
           {next ? 'Done, next lesson' : 'Done'}
         </button>
         {status && <button className="quiet" onClick={() => mark([lesson.id], null)}>Mark as not done</button>}
@@ -125,14 +128,24 @@ function LessonPage({ lesson, next }: { lesson: Lesson; next?: Lesson }) {
 export function Learn({ core, id }: { core: Core; id?: string }) {
   const s = useStore();
   const [testing, setTesting] = useState<Unit | null>(null);
-  const all = core.units.flatMap((u) => u.lessons);
+  // Changing course ends a test from the other one.
+  useEffect(() => setTesting(null), [id]);
+  const lessonsOf = (units: Unit[]) => units.flatMap((u) => u.lessons);
+  const moroccan = id === 'darija' || !!id?.startsWith('ma-');
+  const units = moroccan ? core.darija : core.units;
+  const all = lessonsOf(units);
   if (testing) return <TestOut unit={testing} onClose={() => setTesting(null)} />;
   const index = all.findIndex((l) => l.id === id);
-  if (index >= 0) return <LessonPage key={id} lesson={all[index]} next={all[index + 1]} />;
+  if (index >= 0) return <LessonPage key={id} lesson={all[index]} next={all[index + 1]} back={moroccan ? '#/learn/darija' : '#/learn'} />;
   const next = all.find((l) => !s.lessons[l.id]);
   return (
     <div className="page">
       <h1>Learn</h1>
+      <div className="tabs">
+        <button className={moroccan ? 'quiet' : 'on'} onClick={() => (location.hash = '#/learn')}>Reading Arabic</button>
+        <button className={moroccan ? 'on' : 'quiet'} onClick={() => (location.hash = '#/learn/darija')}>Speaking Moroccan</button>
+      </div>
+      {moroccan && <p className="dim">Darija changes from city to city. Claude wrote these lessons, so check new phrases with a Moroccan.</p>}
       {next && (
         <a className="card next" href={`#/learn/${next.id}`}>
           <span className="dim">Next up</span>
@@ -140,7 +153,7 @@ export function Learn({ core, id }: { core: Core; id?: string }) {
         </a>
       )}
       <p className="dim">Every lesson is open. Skip what you already know.</p>
-      {core.units.map((u) => (
+      {units.map((u) => (
         <section key={u.id}>
           <h2>{u.title}</h2>
           <p className="dim">{u.about}</p>

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { strip } from '../lib/arabic.ts';
-import { loadHadith, loadSurah, loadTafsir, useLoad, type Core, type Verse } from '../lib/content.ts';
+import { loadBook, loadHadith, loadSurah, loadTafsir, useLoad, type Core, type Verse } from '../lib/content.ts';
+import { BOOKS } from '../lib/sources.ts';
 import { wordText } from '../lib/grammar.ts';
 import { TEACHER } from '../lib/helper.ts';
 import { getState, update, useStore } from '../lib/store.ts';
@@ -15,6 +16,8 @@ const TAFSIRS = [
 const HADITH = [
   { id: 'nawawi', title: 'Forty Hadith of al-Nawawi', ar: 'الأربعون النووية' },
   { id: 'qudsi', title: 'Forty Hadith Qudsi', ar: 'الأحاديث القدسية' },
+  { id: 'bukhari', title: 'Sahih al-Bukhari', ar: 'صحيح البخاري' },
+  { id: 'muslim', title: 'Sahih Muslim', ar: 'صحيح مسلم' },
 ];
 
 function Toolbar() {
@@ -58,8 +61,15 @@ function Passage({ ar, en, label }: { ar: string; en?: string; label: string }) 
 }
 
 /** Shows a long list a page at a time and remembers where the reader was. */
-function Paged<T>({ place, items, render, size = 10 }: { place: string; items: T[]; render: (item: T, index: number) => React.ReactNode; size?: number }) {
-  const pages = Math.ceil(items.length / size);
+function Paged<T>({ place, items, render, size = 10, numberOf }: {
+  place: string;
+  items: T[];
+  render: (item: T, index: number) => React.ReactNode;
+  size?: number;
+  /** For long numbered books: the number people quote, used by the jump box. */
+  numberOf?: (item: T) => number;
+}) {
+  const pages = Math.max(1, Math.ceil(items.length / size));
   const [page, setPage] = useState(() => Math.min(getState().place[place] ?? 0, pages - 1));
   function go(p: number) {
     setPage(p);
@@ -69,11 +79,26 @@ function Paged<T>({ place, items, render, size = 10 }: { place: string; items: T
   const nav = pages > 1 && (
     <div className="pager">
       <button className="quiet" disabled={page === 0} onClick={() => go(page - 1)}>‹ Back</button>
-      <select value={page} onChange={(e) => go(Number(e.target.value))}>
-        {Array.from({ length: pages }, (_, i) => (
-          <option key={i} value={i}>{i * size + 1}–{Math.min(items.length, (i + 1) * size)} of {items.length}</option>
-        ))}
-      </select>
+      {numberOf && pages > 300 ? (
+        <label className="jump">
+          No.
+          <input type="number" min={1} key={page} defaultValue={numberOf(items[page * size])}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            onBlur={(e) => {
+              const n = Number(e.target.value);
+              const found = items.findIndex((it) => numberOf(it) >= n);
+              const to = Math.floor((found < 0 ? items.length - 1 : found) / size);
+              if (n > 0 && to !== page) go(to);
+            }} />
+          of {numberOf(items[items.length - 1])}
+        </label>
+      ) : (
+        <select value={page} onChange={(e) => go(Number(e.target.value))}>
+          {Array.from({ length: pages }, (_, i) => (
+            <option key={i} value={i}>{i * size + 1}–{Math.min(items.length, (i + 1) * size)} of {items.length}</option>
+          ))}
+        </select>
+      )}
       <button className="quiet" disabled={page === pages - 1} onClick={() => go(page + 1)}>Next ›</button>
     </div>
   );
@@ -180,6 +205,7 @@ function HadithPage({ book }: { book: string }) {
           place={book}
           items={data}
           size={1}
+          numberOf={(h) => h.n}
           render={(h) => (
             <div key={h.n}>
               <h3>Hadith {h.n}</h3>
@@ -187,6 +213,36 @@ function HadithPage({ book }: { book: string }) {
             </div>
           )}
         />
+      )}
+    </>
+  );
+}
+
+function BookPage({ book }: { book: string }) {
+  const info = BOOKS.find((b) => b.id === book)!;
+  const { data, error } = useLoad(() => loadBook(book), [book]);
+  const [chapter, setChapter] = useState(() => getState().place[`book/${book}`] ?? 0);
+  const current = data?.[Math.min(chapter, data.length - 1)];
+  function go(n: number) {
+    setChapter(n);
+    update((s) => ({ place: { ...s.place, [`book/${book}`]: n } }));
+    window.scrollTo(0, 0);
+  }
+  return (
+    <>
+      <h1>{info.title}</h1>
+      {error && <p className="bad">{error}</p>}
+      {!data && !error && <p className="dim">Downloading…</p>}
+      {data && current && (
+        <>
+          <select value={Math.min(chapter, data.length - 1)} onChange={(e) => go(Number(e.target.value))} dir="rtl">
+            {data.map((c, i) => <option key={i} value={i}>{c.title.slice(0, 80)}</option>)}
+          </select>
+          <ArLine text={current.title} className="verse-head" />
+          <Paged key={chapter} place={`book/${book}/${chapter}`} items={current.paragraphs} size={5}
+            render={(p, i) => <Passage key={i} ar={p} label={`${info.title}, ${current.title}`} />} />
+          {chapter < data.length - 1 && <button className="quiet" onClick={() => go(chapter + 1)}>Next chapter ›</button>}
+        </>
       )}
     </>
   );
@@ -247,6 +303,7 @@ export function Read({ core, path }: { core: Core; path: string[] }) {
   else if (kind === 'tafsir' && id) {
     body = sub ? <TafsirPage key={id + sub} core={core} book={id} n={Number(sub)} /> : <SurahList core={core} base={`#/read/tafsir/${id}`} title={TAFSIRS.find((t) => t.id === id)!.title} />;
   } else if (kind === 'hadith' && id) body = <HadithPage key={id} book={id} />;
+  else if (kind === 'book' && id) body = <BookPage key={id} book={id} />;
   else if (kind === 'sample') {
     const t = core.samples.find((x) => x.id === id);
     if (t) body = (
@@ -299,6 +356,8 @@ export function Read({ core, path }: { core: Core; path: string[] }) {
       <h2>Quran and explanations</h2>
       {card('#/read/quran', 'Quran, word by word', 'القرآن', 'Tap a word to see its root and grammar')}
       {TAFSIRS.map((t) => card(`#/read/tafsir/${t.id}`, t.title, t.ar, t.about))}
+      <h2>Classical books</h2>
+      {BOOKS.map((b) => card(`#/read/book/${b.id}`, b.title, b.ar, b.about))}
       <h2>Hadith collections</h2>
       {HADITH.map((b) => card(`#/read/hadith/${b.id}`, b.title, b.ar))}
     </div>

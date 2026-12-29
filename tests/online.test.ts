@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { strip } from '../src/lib/arabic.ts';
 import { Lexicon, parseVocab } from '../src/lib/lexicon.ts';
-import { download, pickGloss, readHadith, readTafsir, readVerses, readWords, URLS } from '../src/lib/sources.ts';
+import { BOOKS, download, downloadText, pickGloss, readHadith, readOpenITI, readTafsir, readVerses, readWords, URLS } from '../src/lib/sources.ts';
 
 const read = (p: string) => readFileSync(new URL(`../public/content/ar/${p}`, import.meta.url), 'utf8');
 const json = (p: string) => JSON.parse(read(p));
@@ -39,4 +39,19 @@ test('translation, tafsir and hadith download and read', { skip }, async () => {
   const share = words.filter((w) => lexicon.analyze(w, 1).length).length / words.length;
   console.log(`words found in the books: ${(share * 100).toFixed(1)}% of ${words.length}`);
   assert.ok(share > 0.85, String(share));
+});
+
+test('classical books and the two large hadith collections download and read', { skip }, async () => {
+  for (const book of BOOKS) {
+    const chapters = readOpenITI(await downloadText(URLS.openiti(book.path)));
+    const paragraphs = chapters.flatMap((c) => c.paragraphs);
+    console.log(`book ${book.id}: ${chapters.length} chapters, ${paragraphs.length} paragraphs`);
+    assert.ok(chapters.length >= 5 && paragraphs.length >= 40, book.id);
+    assert.ok(!paragraphs.some((p) => /PageV|@|~~|#/.test(p)), `${book.id} still has file marks`);
+  }
+  for (const book of ['bukhari', 'muslim']) {
+    const hadith = readHadith(await get(URLS.hadith('ara-' + book)), await get(URLS.hadith('eng-' + book)));
+    assert.ok(hadith.length > 3000, `${book} ${hadith.length}`);
+    assert.equal(new Set(hadith.map((h) => h.n)).size, hadith.length, `${book} numbers repeat`);
+  }
 });

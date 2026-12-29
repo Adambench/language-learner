@@ -67,3 +67,4 @@ Not in this repository or in the APK. The app downloads these on your phone and 
 - Word meanings (Quran.com data) and the Saheeh International verse translation (`quran-json`)
 - al-Tafsir al-Muyassar and Tafsir al-Jalalayn (spa5k/tafsir_api)
 - Hadith collections (fawazahmed0/hadith-api)
+- al-Ajurrumiyya and Riyad al-Salihin ([OpenITI](https://openiti.org), CC BY-NC-SA 4.0)

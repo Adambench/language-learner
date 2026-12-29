@@ -5,18 +5,19 @@ import { loose, strip } from '../src/lib/arabic.ts';
 import { parseCourse } from '../src/lib/course.ts';
 import { explain, wordText, type QWord } from '../src/lib/grammar.ts';
 import { Lexicon, parseVocab } from '../src/lib/lexicon.ts';
+import { readOpenITI } from '../src/lib/sources.ts';
 
 const read = (p: string) => readFileSync(new URL(`../public/content/ar/${p}`, import.meta.url), 'utf8');
 const json = (p: string) => JSON.parse(read(p));
 const lexicon = new Lexicon(json('quran_lemmas.json'), json('quran_forms.json'), json('verbs.json'), parseVocab(read('vocab.tsv')));
-const units = parseCourse(read('course1.md') + '\n' + read('course2.md'));
+const units = parseCourse(['course1.md', 'course2.md', 'course3.md', 'course-ma.md'].map(read).join('\n'));
 const lessons = units.flatMap((u) => u.lessons);
 const toWords = (verse: QWord[2][]): QWord[] => verse.map((segments) => ['', '', segments]);
 const tagged = (s: number, a: number) => toWords(json(`quran/${s}.json`)[a - 1]);
 
 test('course files parse and every question has an answer', () => {
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length);
-  assert.ok(lessons.length >= 30);
+  assert.ok(lessons.length >= 60);
   for (const l of lessons) {
     assert.ok(l.body.trim(), l.id);
     for (const q of l.questions) {
@@ -93,4 +94,17 @@ test('nothing that is not ours to republish is bundled', () => {
   assert.deepEqual(names.filter((n) => /tafsir|books|hadith/.test(n)), []);
   assert.ok(json('quran_lemmas.json').every((l: unknown[]) => l[1] === ''), 'no downloaded meanings in the word list');
   assert.ok(json('quran/1.json').every((v: unknown[]) => Array.isArray(v[0])), 'no translations in the verse files');
+});
+
+test('reads the classical book format', () => {
+  const book = readOpenITI('######OpenITI#\n#META# x :: y\n#META#Header#End#\n\n### | باب الإعراب\n# الإعراب هو تغيير أواخر الكلم أو\n~~تقديرا. PageV01P005\n# قال @QB@ قل هو @QE@ ms1\n# | 2 - باب\n~~طويل\n# نص');
+  assert.deepEqual(book, [
+    { title: 'باب الإعراب', paragraphs: ['الإعراب هو تغيير أواخر الكلم أو تقديرا.', 'قال ﴿ قل هو ﴾'] },
+    { title: '2 - باب طويل', paragraphs: ['نص'] },
+  ]);
+});
+
+test('knows the forms of ليس', () => {
+  assert.equal(top('لست'), 'ليس');
+  assert.equal(top('وليسوا'), 'ليس و');
 });

@@ -12,20 +12,25 @@
 | 6 | Speaking Moroccan | Talk tab now; a Moroccan course later |
 | 7 | Syrian, Saudi and other dialects | later |
 
-## In version 0.1
-Lessons, tap-any-word reading (Quran with grammar notes, two tafsirs and two hadith books (downloaded on first use), practice texts, your own texts, text shared from other apps), word sorting, spaced review in real sentences, roots, verb tables, ask (helper or Claude app), conversation practice.
+## In the app now
+- Formal Arabic course in order: small words, noun sentences, endings, verbs, roots and patterns, sentence tools, reading without vowel marks, the language of Islamic books, deeper grammar, rhetoric.
+- Moroccan (Darija) course: sounds, greetings, pronouns, having and wanting, verbs, negation, questions, daily life.
+- Reading with tap-any-word: Quran with grammar notes, two tafsirs, hadith collections including al-Bukhari and Muslim, al-Ajurrumiyya, Riyad al-Salihin, practice texts, your own texts, text shared from other apps.
+- Word sorting, spaced review in real sentences, roots, verb tables.
+- Practice: conversation, listening and typing, writing.
+- Ask about anything, through the helper or the Claude app.
 
 ## Next
-1. Moroccan (Darija) course: sounds, core phrases, how it differs from formal Arabic.
-2. More books with page-by-page reading: al-Ajurrumiyya, Riyad al-Salihin, Ibn Kathir.
-3. Grammar (i'rab) of every Quran word from the MASAQ dataset (CC BY 4.0), in place of the simple rules.
-4. A bigger general dictionary for words outside the Quran (Wiktionary).
-5. Listening: Quran word audio, and dictation.
-6. Writing exercises: turn an English sentence into Arabic and have it corrected.
-7. Mandarin.
+1. More classical books, and books added by file from OpenITI.
+2. Grammar (i'rab) of every Quran word from the MASAQ dataset (CC BY 4.0), in place of the simple rules.
+3. A bigger general dictionary for words outside the Quran (Wiktionary).
+4. Quran word audio and Moroccan audio.
+5. More Moroccan units, then Syrian and Saudi.
+6. Mandarin.
 
-## Known limits of 0.1
+## Known limits
 - Words are found about 9 times in 10 in the bundled books. A word outside the list says so; Ask still works.
 - The "why" notes on Quran words come from simple rules and can be wrong.
 - Verb tables are made by a program and a rare form can be wrong.
-- Nobody has checked the lessons except their writer (Claude). Ask when something looks off.
+- The lessons were written by Claude and no teacher has checked them. Moroccan changes by city.
+- Listening uses the phone's own formal-Arabic voice. There is no Moroccan audio yet.

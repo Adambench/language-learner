@@ -35,7 +35,7 @@ jobs:
         run: |
           set -o pipefail
           npm test 2>&1 | tee "$RUNNER_TEMP/test.log" || { grep -E "✖|Error|actual|expected" "$RUNNER_TEMP/test.log" | head -8 | sed 's/^/::error::/'; exit 1; }
-          grep -E "words found" "$RUNNER_TEMP/test.log" | sed 's/^/::notice::/'
+          grep -E "words found|^book " "$RUNNER_TEMP/test.log" | sed 's/^/::notice::/'
         env:
           ONLINE: 1
       - run: npm ci && npm test

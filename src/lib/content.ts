@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { parseCourse, type Unit } from './course.ts';
 import type { QWord } from './grammar.ts';
 import { Lexicon, parseVocab, type LemmaRow, type VerbTable, type VocabRow } from './lexicon.ts';
-import { download, pickGloss, readHadith, readTafsir, readVerses, readWords, URLS, type Meanings } from './sources.ts';
+import { BOOKS, download, downloadText, pickGloss, readHadith, readOpenITI, readTafsir, readVerses, readWords, URLS, type Meanings } from './sources.ts';
 export type { Hadith } from './sources.ts';
 
 const BASE = './content';
@@ -30,6 +30,8 @@ type LemmaFile = [...LemmaRow, glossRefs: number[][]][];
 
 export type Core = {
   units: Unit[];
+  /** The Moroccan course. */
+  darija: Unit[];
   lexicon: Lexicon;
   verbs: Record<string, VerbTable>;
   vocab: VocabRow[];
@@ -50,9 +52,11 @@ function meanings(): Promise<Meanings> {
 }
 
 export async function loadCore(lang: string): Promise<Core> {
-  const [c1, c2, vocabText, lemmas, forms, verbs, surahs, samples] = await Promise.all([
+  const [c1, c2, c3, ma, vocabText, lemmas, forms, verbs, surahs, samples] = await Promise.all([
     text(`${lang}/course1.md`),
     text(`${lang}/course2.md`),
+    text(`${lang}/course3.md`),
+    text(`${lang}/course-ma.md`),
     text(`${lang}/vocab.tsv`),
     load<LemmaFile>(`${lang}/quran_lemmas.json`),
     load<Record<string, number[]>>(`${lang}/quran_forms.json`),
@@ -66,7 +70,8 @@ export async function loadCore(lang: string): Promise<Core> {
     [lemma, found ? pickGloss(found, glossRefs) : '', root, kind, count, form, refs]);
   return {
     hasMeanings: !!found,
-    units: parseCourse(c1 + '\n' + c2),
+    units: parseCourse([c1, c2, c3].join('\n')),
+    darija: parseCourse(ma),
     lexicon: new Lexicon(rows, forms, verbs, vocab),
     verbs,
     vocab,
@@ -100,6 +105,9 @@ export async function loadHadith(_lang: string, book: string) {
   ]);
   return readHadith(ar, en);
 }
+
+export const loadBook = (book: string) =>
+  downloadText(URLS.openiti(BOOKS.find((b) => b.id === book)!.path)).then(readOpenITI);
 
 /** Loads something and keeps it in component state. */
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): { data?: T; error?: string } {

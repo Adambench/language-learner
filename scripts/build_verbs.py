@@ -151,6 +151,12 @@ for lemma, _, root, kind, _, form, *_ in lemmas:
     elif lemma.startswith(("ي", "ت" + DAMMA, "ن")) or not add(lemma, verb, "فتحة", form, root):
         skipped += 1
 
+# ليس has only a past-tense shape, so it is written out here.
+laysa = ["لَيْسَ", "لَيْسَتْ", "لَيْسَا", "لَيْسَتَا", "لَيْسُوا", "لَسْنَ", "لَسْتَ", "لَسْتِ", "لَسْتُمَا", "لَسْتُمْ",
+         "لَسْتُنَّ", "لَسْتُ", "لَسْنَا"]
+for key in ["لَيْسَ"] + [l[0] for l in lemmas if bare(l[0]) == "ليس"]:
+    verbs[key] = {"r": "ليس", "f": "1", "t": {"past": laysa}}
+
 with open(os.path.join(out, "verbs.json"), "w", encoding="utf-8") as f:
     json.dump(verbs, f, ensure_ascii=False, separators=(",", ":"))
 print("verbs", len(verbs), "skipped", skipped)

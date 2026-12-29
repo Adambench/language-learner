@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { TEACHER } from '../lib/helper.ts';
 import { update, useStore } from '../lib/store.ts';
 import { Chat } from '../components/Chat.tsx';
+import type { Core } from '../lib/content.ts';
+import { Practise } from './Practise.tsx';
 
 const DIALECTS = ['Fusha', 'Moroccan Darija', 'Syrian', 'Saudi'];
 const SCENES = [
@@ -20,7 +22,22 @@ function talkPrompt(dialect: string, scene: string) {
 In every turn: first one or two short lines in Arabic script with vowel marks, then the same in Latin letters, then the English. If the learner's last line had a mistake, add one line starting "Fix:" with the better way to say it. Then wait for them.`;
 }
 
-export function Talk() {
+export function Talk({ core, mode }: { core?: Core; mode?: string }) {
+  const tab = mode === 'listen' || mode === 'write' ? mode : 'talk';
+  return (
+    <div className="page">
+      <h1>Practise</h1>
+      <div className="tabs">
+        {[['talk', 'Conversation'], ['listen', 'Listening'], ['write', 'Writing']].map(([id, label]) => (
+          <button key={id} className={tab === id ? 'on' : 'quiet'} onClick={() => (location.hash = `#/talk/${id}`)}>{label}</button>
+        ))}
+      </div>
+      {tab === 'talk' ? <Conversation /> : core && <Practise key={tab} core={core} mode={tab} />}
+    </div>
+  );
+}
+
+function Conversation() {
   const s = useStore();
   const [scene, setScene] = useState<string | null>(null);
   const [last, setLast] = useState('');
@@ -37,8 +54,7 @@ export function Talk() {
   }
 
   return (
-    <div className="page">
-      <h1>Talk</h1>
+    <>
       <p className="dim">Practise a conversation. To speak aloud, use the microphone on your keyboard with Arabic selected.</p>
       <div className="chips">
         {DIALECTS.map((d) => (
@@ -68,6 +84,6 @@ export function Talk() {
           {note && <p className="note">{note}</p>}
         </>
       )}
-    </div>
+    </>
   );
 }
