@@ -1,0 +1,23 @@
+Sources of the bundled Arabic data
+
+quran/, quran_lemmas.json, quran_forms.json
+  Quranic Arabic Corpus, morphology 0.4, Copyright (C) Kais Dukes, GNU General Public License.
+  http://corpus.quran.com
+  Its notice: "Permission is granted to copy and distribute verbatim copies of this file, but
+  CHANGING IT IS NOT ALLOWED. This annotation can be used in any website or application,
+  provided its source (the Quranic Arabic Corpus) is clearly indicated, and a link is made to
+  http://corpus.quran.com to enable users to keep track of changes."
+  Taken from the fork at https://github.com/mustafa0x/quran-morphology, which records its
+  corrections to the tags, and rearranged by scripts/build_quran.py for this app.
+  Quran text: Tanzil Project, https://tanzil.net
+
+verbs.json
+  Made with libqutrub (Qutrub) by Taha Zerrouki, GNU General Public License.
+  https://github.com/linuxscout/qutrub
+
+course*.md, vocab.tsv, texts.json
+  Written for this app.
+
+Not bundled. The app downloads these on the phone from their publishers' public addresses:
+word meanings, the English verse translation (Saheeh International), al-Tafsir al-Muyassar,
+Tafsir al-Jalalayn and the hadith collections.

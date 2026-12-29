@@ -1,0 +1,29 @@
+[
+ {"id":"day","title":"A student's day","titleAr":"يَوْمُ طَالِبٍ","level":1,"sentences":[
+  ["اِسْمِي يُوسُفُ، وَأَنَا طَالِبٌ.","My name is Yusuf, and I am a student."],
+  ["أَسْكُنُ فِي مَدِينَةٍ كَبِيرَةٍ مَعَ أُسْرَتِي.","I live in a big city with my family."],
+  ["أَقُومُ فِي الصَّبَاحِ وَأُصَلِّي، ثُمَّ أَقْرَأُ الْقُرْآنَ.","I get up in the morning and pray, then I read the Quran."],
+  ["بَعْدَ ذٰلِكَ أَشْرَبُ الْقَهْوَةَ وَآكُلُ الْخُبْزَ.","After that I drink coffee and eat bread."],
+  ["ثُمَّ أَذْهَبُ إِلَى الْجَامِعَةِ بِالْحَافِلَةِ.","Then I go to the university by bus."],
+  ["فِي الْمَسَاءِ أَرْجِعُ إِلَى الْبَيْتِ وَأَكْتُبُ دُرُوسِي.","In the evening I return home and write my lessons."]
+ ]},
+ {"id":"teacher","title":"The student and the teacher","titleAr":"الطَّالِبُ وَالْمُعَلِّمُ","level":2,"sentences":[
+  ["سَأَلَ الطَّالِبُ مُعَلِّمَهُ: كَيْفَ أَحْفَظُ الْعِلْمَ؟","The student asked his teacher: How can I keep knowledge in my memory?"],
+  ["قَالَ الْمُعَلِّمُ: اِحْفَظْهُ بِالْعَمَلِ بِهِ.","The teacher said: Keep it by acting on it."],
+  ["قَالَ الطَّالِبُ: وَإِنْ لَمْ أَفْهَمْهُ؟","The student said: And if I do not understand it?"],
+  ["قَالَ: فَاسْأَلْ عَنْهُ، فَإِنَّ السُّؤَالَ مِفْتَاحُ الْفَهْمِ.","He said: Then ask about it, for the question is the key of understanding."],
+  ["وَلَا تَسْتَحِ مِنَ السُّؤَالِ، فَإِنَّ الْجَاهِلَ الَّذِي يَسْأَلُ يَصِيرُ عَالِمًا.","And do not be shy to ask, for the ignorant person who asks becomes knowledgeable."]
+ ]},
+ {"id":"book-style","title":"In the style of an old book: on knowledge","titleAr":"فَصْلٌ فِي الْعِلْمِ","level":3,"sentences":[
+  ["اِعْلَمْ، رَحِمَكَ اللّٰهُ، أَنَّ الْعِلْمَ أَشْرَفُ مَا يَطْلُبُهُ الْإِنْسَانُ.","Know, may God have mercy on you, that knowledge is the noblest thing a person seeks."],
+  ["وَهُوَ نَوْعَانِ: عِلْمٌ يَجِبُ عَلَى كُلِّ أَحَدٍ، وَعِلْمٌ إِذَا قَامَ بِهِ الْبَعْضُ سَقَطَ عَنِ الْبَاقِينَ.","It is of two kinds: knowledge that is a duty on everyone, and knowledge that, if some people carry it, the duty drops from the rest."],
+  ["أَمَّا الْأَوَّلُ فَهُوَ مَا لَا يَصِحُّ الدِّينُ إِلَّا بِهِ.","As for the first, it is that without which the religion is not sound."],
+  ["وَأَمَّا الثَّانِي فَكَالطِّبِّ وَالْحِسَابِ، إِذْ لَا تَسْتَغْنِي الْأُمَّةُ عَنْهُمَا.","As for the second, it is like medicine and arithmetic, since the community cannot do without them."],
+  ["فَإِنْ قِيلَ: أَيُّهُمَا أَفْضَلُ؟ قُلْنَا: يَخْتَلِفُ ذٰلِكَ بِاخْتِلَافِ الْأَحْوَالِ.","If someone asks: which of the two is better? We say: that differs as the situations differ."]
+ ]},
+ {"id":"news","title":"A short news report","titleAr":"خَبَرٌ قَصِيرٌ","level":3,"sentences":[
+  ["أَعْلَنَتْ جَامِعَةُ الْمَدِينَةِ أَمْسِ عَنْ فَتْحِ مَكْتَبَةٍ جَدِيدَةٍ لِلطُّلَّابِ.","The city university announced yesterday the opening of a new library for students."],
+  ["وَأَكَّدَ مُدِيرُ الْجَامِعَةِ أَنَّ الْمَكْتَبَةَ سَتَبْقَى مَفْتُوحَةً طَوَالَ اللَّيْلِ.","The university director confirmed that the library will stay open all night."],
+  ["وَأَضَافَ أَنَّ فِيهَا أَكْثَرَ مِنْ خَمْسِينَ أَلْفَ كِتَابٍ.","He added that it holds more than fifty thousand books."]
+ ]}
+]

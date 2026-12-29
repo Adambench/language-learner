@@ -1,0 +1,79 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Empty until scripts/setup-signing.sh has been run once.
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - name: Tests, including the downloads the app makes
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "$RUNNER_TEMP/test.log" || { grep -E "✖|Error|actual|expected" "$RUNNER_TEMP/test.log" | head -8 | sed 's/^/::error::/'; exit 1; }
+          grep -E "words found" "$RUNNER_TEMP/test.log" | sed 's/^/::notice::/'
+        env:
+          ONLINE: 1
+      - run: npm ci && npm test
+        working-directory: helper
+      - run: npx cap sync android
+
+      - name: Build a test APK (no release key yet)
+        if: env.HAS_KEY != 'true' || github.ref != 'refs/heads/main'
+        working-directory: android
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { grep -E "^e:|error:|What went wrong|FAILED|^> " "$RUNNER_TEMP/gradle.log" | head -9 | sed 's/^/::error::/'; exit 1; }
+          echo "::notice::No release signing key yet, so no release was made. Run scripts/setup-signing.sh once."
+
+      - name: Build the signed APK
+        if: env.HAS_KEY == 'true' && github.ref == 'refs/heads/main'
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          set -o pipefail
+          ./gradlew assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { grep -E "^e:|error:|What went wrong|FAILED|^> " "$RUNNER_TEMP/gradle.log" | head -9 | sed 's/^/::error::/'; exit 1; }
+          rm "$ANDROID_KEYSTORE_FILE"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/lughah-$VERSION_NAME.apk"
+
+      - name: Publish the release (Obtainium reads this)
+        if: env.HAS_KEY == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION_NAME" "$RUNNER_TEMP/lughah-$VERSION_NAME.apk" --title "Lughah $VERSION_NAME" --generate-notes --target "$GITHUB_SHA"
+
+      - uses: actions/upload-artifact@v5
+        if: env.HAS_KEY != 'true' || github.ref != 'refs/heads/main'
+        with:
+          name: test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

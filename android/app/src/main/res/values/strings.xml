@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lughah</string>
+    <string name="title_activity_main">Lughah</string>
+    <string name="package_name">io.github.adambench.languagelearner</string>
+    <string name="custom_url_scheme">io.github.adambench.languagelearner</string>
+    <string name="read_selection">Read in Lughah</string>
+</resources>
